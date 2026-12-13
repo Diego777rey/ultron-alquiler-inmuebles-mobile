@@ -22,7 +22,7 @@ export class RegistrosService {
       .query<{ listarClientesPaginado: PageResult<Cliente> }>(
         `query($filter: String) {
           listarClientesPaginado(page: 0, size: 50, filter: $filter) {
-            content { id_cliente tipoCliente estado persona { ${PERSONA_FIELDS} } }
+            content { id_cliente tipoCliente estado esInquilino persona { ${PERSONA_FIELDS} } }
           }
         }`,
         { filter: filter || null },
@@ -33,7 +33,7 @@ export class RegistrosService {
   buscarCliente(id: string): Observable<Cliente | null> {
     return this.graphql
       .query<{ buscarClientePorId: Cliente | null }>(
-        `query($id: ID!) { buscarClientePorId(id: $id) { id_cliente ruc tipoCliente observaciones estado persona { ${PERSONA_FIELDS} } } }`,
+        `query($id: ID!) { buscarClientePorId(id: $id) { id_cliente ruc tipoCliente observaciones estado esInquilino persona { ${PERSONA_FIELDS} } } }`,
         { id },
       )
       .pipe(map((data) => data.buscarClientePorId));

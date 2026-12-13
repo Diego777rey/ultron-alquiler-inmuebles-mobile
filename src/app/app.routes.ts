@@ -139,6 +139,60 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/registros/usuario-form-page').then((m) => m.UsuarioFormPage),
       },
+      {
+        path: 'inmuebles',
+        loadComponent: () =>
+          import('./features/inmuebles/inmueble-list-page').then((m) => m.InmuebleListPage),
+      },
+      {
+        path: 'inmuebles/nuevo',
+        loadComponent: () =>
+          import('./features/inmuebles/inmueble-form-page').then((m) => m.InmuebleFormPage),
+      },
+      {
+        path: 'inmuebles/:id',
+        loadComponent: () =>
+          import('./features/inmuebles/inmueble-detail-page').then((m) => m.InmuebleDetailPage),
+      },
+      {
+        path: 'inmuebles/:id/editar',
+        loadComponent: () =>
+          import('./features/inmuebles/inmueble-form-page').then((m) => m.InmuebleFormPage),
+      },
+      {
+        path: 'categorias',
+        loadComponent: () =>
+          import('./features/inmuebles/categoria-list-page').then((m) => m.CategoriaListPage),
+      },
+      {
+        path: 'categorias/nuevo',
+        loadComponent: () =>
+          import('./features/inmuebles/categoria-form-page').then((m) => m.CategoriaFormPage),
+      },
+      {
+        path: 'categorias/:id',
+        loadComponent: () =>
+          import('./features/inmuebles/categoria-detail-page').then((m) => m.CategoriaDetailPage),
+      },
+      {
+        path: 'categorias/:id/editar',
+        loadComponent: () =>
+          import('./features/inmuebles/categoria-form-page').then((m) => m.CategoriaFormPage),
+      },
+      {
+        path: 'inquilinos',
+        loadComponent: () =>
+          import('./features/inmuebles/inquilino-list-page').then((m) => m.InquilinoListPage),
+      },
+      {
+        path: 'inquilinos/nuevo',
+        loadComponent: () =>
+          import('./features/inmuebles/inquilino-form-page').then((m) => m.InquilinoFormPage),
+      },
+      {
+        path: 'cobros',
+        loadComponent: () => import('./features/cobros/cobros-page').then((m) => m.CobrosPage),
+      },
     ],
   },
   {

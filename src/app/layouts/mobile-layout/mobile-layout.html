@@ -144,6 +144,8 @@
         (click)="$event.stopPropagation()"
       >
         <h2 id="create-title">Nuevo registro</h2>
+        <button type="button" class="create-option" (click)="goCreate('/inmuebles/nuevo')">Inmueble</button>
+        <button type="button" class="create-option" (click)="goCreate('/categorias/nuevo')">Categoría</button>
         <button type="button" class="create-option" (click)="goCreate('/clientes/nuevo')">Cliente</button>
         <button type="button" class="create-option" (click)="goCreate('/funcionarios/nuevo')">Funcionario</button>
         <button type="button" class="create-option" (click)="goCreate('/propietarios/nuevo')">Propietario</button>

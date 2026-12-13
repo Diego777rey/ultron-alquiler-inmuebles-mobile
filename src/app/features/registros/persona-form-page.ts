@@ -119,6 +119,13 @@ type PersonaEntidad = 'clientes' | 'funcionarios' | 'propietarios';
           </div>
         }
 
+        @if (entidad === 'clientes') {
+          <label class="check-row">
+            <input type="checkbox" formControlName="esInquilino" />
+            Inquilino
+          </label>
+        }
+
         <label class="check-row">
           <input type="checkbox" formControlName="estado" />
           Activo
@@ -155,6 +162,7 @@ export class PersonaFormPage {
     fechaIngreso: [''],
     observaciones: [''],
     estado: [true],
+    esInquilino: [false],
   });
 
   constructor() {
@@ -210,6 +218,7 @@ export class PersonaFormPage {
           ruc: raw.documento,
           tipoCliente: raw.tipo,
           estado: raw.estado,
+          esInquilino: raw.esInquilino,
         })
         .subscribe({
           next: (saved) => {
@@ -315,6 +324,7 @@ export class PersonaFormPage {
       direccion: item.persona.direccion ?? '',
       estado: item.estado !== false,
       tipo: tipo || 'PERSONA FISICA',
+      esInquilino: 'esInquilino' in item ? item.esInquilino === true : false,
     });
   }
 }
