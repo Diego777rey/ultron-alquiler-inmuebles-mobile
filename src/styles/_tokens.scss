@@ -1,0 +1,68 @@
+// Design tokens — Ultron Mobile (glass + azul escritorio)
+
+:root {
+  color-scheme: dark;
+
+  --bg-deep: #06101f;
+  --bg-mid: #0a1b33;
+  --bg-glow: #0d2b52;
+
+  --primary-color: #1976d2;
+  --primary-color-dark: #1565c0;
+  --primary-color-light: #42a5f5;
+  --primary-glow: rgba(25, 118, 210, 0.45);
+  --on-primary-color: #ffffff;
+
+  --accent-cyan: #4fc3f7;
+  --accent-violet: #7c4dff;
+
+  --text-primary: #f4f7fb;
+  --text-secondary: rgba(244, 247, 251, 0.72);
+  --text-muted: rgba(244, 247, 251, 0.48);
+
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-bg-strong: rgba(255, 255, 255, 0.12);
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --glass-border-soft: rgba(255, 255, 255, 0.14);
+  --glass-blur: 18px;
+  --glass-shadow: 0 18px 48px rgba(0, 12, 32, 0.45);
+
+  --danger-color: #ef5350;
+  --danger-bg: rgba(239, 83, 80, 0.16);
+  --danger-border: rgba(239, 83, 80, 0.4);
+
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  --font-display: 'Outfit', 'Segoe UI', sans-serif;
+  --font-body: 'DM Sans', 'Segoe UI', sans-serif;
+
+  --cta-gradient: linear-gradient(135deg, #1565c0 0%, #1976d2 45%, #42a5f5 100%);
+  --cta-shadow: 0 12px 28px rgba(25, 118, 210, 0.45);
+
+  --shell-max: 100%;
+  --content-max: 28rem;
+  --layout-max: 42rem;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --content-max: 26rem;
+    --layout-max: 52rem;
+    --glass-blur: 22px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --content-max: 28rem;
+    --layout-max: 58rem;
+  }
+}

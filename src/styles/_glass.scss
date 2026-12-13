@@ -1,0 +1,276 @@
+// Utilidades glass compartidas
+
+.glass-panel {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+.glass-field {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0 0.95rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--glass-border-soft);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+
+  &:focus-within {
+    border-color: rgba(66, 165, 245, 0.7);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  &.is-invalid {
+    border-color: var(--danger-border);
+    box-shadow: 0 0 0 3px var(--danger-bg);
+  }
+
+  .field-icon {
+    color: var(--text-muted);
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    letter-spacing: 0.01em;
+
+    &::placeholder {
+      color: var(--text-muted);
+    }
+  }
+
+  .field-action {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 0.25rem;
+    display: inline-flex;
+    cursor: pointer;
+
+    &:active {
+      color: var(--text-primary);
+    }
+  }
+}
+
+.btn-cta {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  width: 100%;
+  min-height: 3.35rem;
+  text-align: center;
+  text-decoration: none;
+  border-radius: var(--radius-pill);
+  background: var(--cta-gradient);
+  color: var(--on-primary-color);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: var(--cta-shadow);
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease,
+    opacity 0.15s ease;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  &:not(:disabled):active {
+    transform: scale(0.98);
+    filter: brightness(1.05);
+  }
+}
+
+.btn-ghost {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+  border: 1px solid var(--glass-border-soft);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  min-height: 2.85rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  &:active {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.mobile-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: var(--shell-max);
+  margin: 0 auto;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 50% at 15% 10%, rgba(66, 165, 245, 0.35), transparent 55%),
+    radial-gradient(ellipse 70% 45% at 90% 20%, rgba(124, 77, 255, 0.28), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 70% 85%, rgba(25, 118, 210, 0.4), transparent 55%),
+    linear-gradient(165deg, var(--bg-deep) 0%, var(--bg-mid) 45%, var(--bg-glow) 100%);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(2px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.85;
+}
+
+.orb-a {
+  width: 220px;
+  height: 220px;
+  top: -60px;
+  right: -50px;
+  background: radial-gradient(circle at 30% 30%, #4fc3f7, #1976d2 55%, transparent 70%);
+  animation: float-a 12s ease-in-out infinite;
+}
+
+.orb-b {
+  width: 180px;
+  height: 180px;
+  bottom: 12%;
+  left: -70px;
+  background: radial-gradient(circle at 40% 40%, #7c4dff, #1565c0 60%, transparent 72%);
+  animation: float-b 14s ease-in-out infinite;
+}
+
+.orb-c {
+  width: 140px;
+  height: 140px;
+  bottom: -30px;
+  right: 10%;
+  background: radial-gradient(circle at 50% 40%, #42a5f5, #0d47a1 65%, transparent 75%);
+  animation: float-c 10s ease-in-out infinite;
+}
+
+@media (min-width: 768px) {
+  .mobile-shell {
+    background:
+      radial-gradient(ellipse 55% 45% at 12% 18%, rgba(66, 165, 245, 0.38), transparent 58%),
+      radial-gradient(ellipse 50% 40% at 88% 22%, rgba(124, 77, 255, 0.3), transparent 55%),
+      radial-gradient(ellipse 45% 38% at 72% 88%, rgba(25, 118, 210, 0.42), transparent 58%),
+      radial-gradient(ellipse 35% 30% at 30% 75%, rgba(79, 195, 247, 0.18), transparent 60%),
+      linear-gradient(165deg, var(--bg-deep) 0%, var(--bg-mid) 45%, var(--bg-glow) 100%);
+  }
+
+  .orb-a {
+    width: 320px;
+    height: 320px;
+    top: -80px;
+    right: 8%;
+  }
+
+  .orb-b {
+    width: 280px;
+    height: 280px;
+    bottom: 10%;
+    left: 4%;
+  }
+
+  .orb-c {
+    width: 220px;
+    height: 220px;
+    bottom: -40px;
+    right: 18%;
+  }
+
+  .glass-field {
+    min-height: 3.5rem;
+    padding: 0 1.1rem;
+
+    input {
+      font-size: 1.05rem;
+    }
+  }
+
+  .btn-cta {
+    min-height: 3.55rem;
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 1024px) and (orientation: landscape) {
+  .orb-a {
+    right: 12%;
+  }
+
+  .orb-b {
+    left: 8%;
+  }
+}
+
+@keyframes float-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-12px, 18px, 0) scale(1.05);
+  }
+}
+
+@keyframes float-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(16px, -14px, 0);
+  }
+}
+
+@keyframes float-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-10px, -12px, 0) scale(1.08);
+  }
+}

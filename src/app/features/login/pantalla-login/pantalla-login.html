@@ -1,0 +1,154 @@
+<div class="mobile-shell login-shell">
+  <div class="orb orb-a" aria-hidden="true"></div>
+  <div class="orb orb-b" aria-hidden="true"></div>
+  <div class="orb orb-c" aria-hidden="true"></div>
+
+  <button
+    type="button"
+    class="settings-fab"
+    (click)="openConfig()"
+    aria-label="Configuración del servidor"
+  >
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"
+      />
+    </svg>
+  </button>
+
+  <section class="login-card glass-panel">
+    <header class="login-header">
+      <p class="login-brand">Ultron Alquileres</p>
+      <p>Ingresá a tu cuenta</p>
+    </header>
+
+    <form class="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      @if (errorMessage()) {
+        <div class="error-banner" role="alert">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <label class="field-label" for="username">Usuario</label>
+      <div
+        class="glass-field"
+        [class.is-invalid]="loginForm.controls.username.invalid && loginForm.controls.username.touched"
+      >
+        <span class="field-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <path
+              fill="currentColor"
+              d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v1.2h19.2v-1.2c0-3.2-6.4-4.8-9.6-4.8z"
+            />
+          </svg>
+        </span>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          appUppercase
+          autocomplete="username"
+          placeholder="Usuario"
+          enterkeyhint="next"
+        />
+      </div>
+
+      <label class="field-label" for="password">Contraseña</label>
+      <div
+        class="glass-field"
+        [class.is-invalid]="loginForm.controls.password.invalid && loginForm.controls.password.touched"
+      >
+        <span class="field-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <path
+              fill="currentColor"
+              d="M18 8h-1V6c0-2.8-2.2-5-5-5S7 3.2 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.7 1.4-3.1 3.1-3.1S15.1 4.3 15.1 6v2z"
+            />
+          </svg>
+        </span>
+        <input
+          id="password"
+          [type]="isPasswordVisible() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="Contraseña"
+          enterkeyhint="go"
+        />
+        <button
+          type="button"
+          class="field-action"
+          (click)="togglePasswordVisibility()"
+          [attr.aria-label]="isPasswordVisible() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+        >
+          @if (isPasswordVisible()) {
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M12 7c2.8 0 5 2.2 5 5 0 .7-.1 1.3-.4 1.9l2.9 2.9C21.5 15.1 23 13.2 23 12 23 7.6 18.1 4.2 12 4.2c-1.4 0-2.7.2-3.9.7l2.1 2.1c.6-.2 1.2-.3 1.8-.3zM2.1 3.5 4.7 6.1C3 7.5 1.6 9.5 1 12c1.7 4.4 6.6 7.8 11 7.8 1.6 0 3.2-.3 4.6-.9l2.5 2.5 1.4-1.4L3.5 2.1 2.1 3.5zM12 17.8c-3.3 0-6.4-2-7.9-5.8.7-1.6 1.8-2.9 3.2-3.8l1.7 1.7c-.3.5-.5 1.1-.5 1.7 0 1.9 1.6 3.5 3.5 3.5.6 0 1.2-.2 1.7-.5l1.5 1.5c-.9.5-2 .7-3.2.7zm2.2-6.5.9.9.1-.2c0-1.7-1.3-3-3-3l-.2.1.9.9c.7.2 1.3.8 1.3 1.3z"
+              />
+            </svg>
+          } @else {
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M12 4.2C6.9 4.2 2.1 7.6 1 12c1.1 4.4 5.9 7.8 11 7.8s9.9-3.4 11-7.8c-1.1-4.4-5.9-7.8-11-7.8zm0 13c-2.9 0-5.2-2.3-5.2-5.2S9.1 6.8 12 6.8s5.2 2.3 5.2 5.2-2.3 5.2-5.2 5.2zm0-8.4c-1.8 0-3.2 1.4-3.2 3.2S10.2 15.2 12 15.2s3.2-1.4 3.2-3.2S13.8 8.8 12 8.8z"
+              />
+            </svg>
+          }
+        </button>
+      </div>
+
+      <p class="server-hint">{{ connectionHint() }}</p>
+
+      <button
+        type="submit"
+        class="btn-cta"
+        [disabled]="loginForm.invalid || isSubmitting()"
+      >
+        {{ isSubmitting() ? 'Ingresando…' : 'Ingresar' }}
+      </button>
+    </form>
+  </section>
+
+  @if (showConfig()) {
+    <div class="config-overlay" (click)="closeConfig()">
+      <div class="config-sheet glass-panel" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+        <header>
+          <h2>Conexión</h2>
+          <p>Elegí el canal y la empresa. La selección se guarda en este dispositivo.</p>
+        </header>
+
+        <form [formGroup]="configForm" (ngSubmit)="saveConfig()">
+          <label class="field-label" for="canal">Canal</label>
+          <div class="glass-field select-field">
+            <select id="canal" formControlName="canal" (change)="onCanalChange()">
+              <option value="desarrollo">Desarrollo</option>
+              <option value="produccion">Producción</option>
+            </select>
+          </div>
+
+          @if (showInstanciaSelect()) {
+            <label class="field-label" for="instancia">Empresa</label>
+            <div class="glass-field select-field">
+              <select id="instancia" formControlName="instancia">
+                @for (item of instanciasProduccion; track item.id) {
+                  <option [value]="item.id">{{ item.label }}</option>
+                }
+              </select>
+            </div>
+          }
+
+          @if (configSavedHint()) {
+            <p class="saved-hint">Guardado</p>
+          }
+
+          <div class="config-actions">
+            <button type="button" class="btn-ghost" (click)="closeConfig()">Cancelar</button>
+            <button type="submit" class="btn-cta">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>
