@@ -31,6 +31,7 @@ export interface Funcionario {
   persona: Persona;
   sueldo?: number | null;
   sector?: string | null;
+  tipoContrato?: string | null;
   fechaIngreso?: string | null;
   estado?: boolean | null;
   usuario?: UsuarioResumen | null;
@@ -78,6 +79,14 @@ export interface Usuario {
 export interface RoleOption {
   id: string;
   descripcion: string;
+}
+
+export interface RegistroDocumento {
+  persona?: Persona | null;
+  cliente?: Cliente | null;
+  funcionario?: Funcionario | null;
+  propietario?: Propietario | null;
+  proveedor?: Proveedor | null;
 }
 
 export interface PageResult<T> {

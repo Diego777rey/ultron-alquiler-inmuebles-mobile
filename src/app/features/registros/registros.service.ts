@@ -59,7 +59,7 @@ export class RegistrosService {
       .query<{ listarFuncionariosPaginado: PageResult<Funcionario> }>(
         `query($filter: String) {
           listarFuncionariosPaginado(page: 0, size: 50, filter: $filter) {
-            content { id_funcionario sector estado usuario { id username } persona { ${PERSONA_FIELDS} } }
+            content { id_funcionario sector tipoContrato estado usuario { id username } persona { ${PERSONA_FIELDS} } }
           }
         }`,
         { filter: filter || null },
@@ -72,7 +72,7 @@ export class RegistrosService {
       .query<{ buscarFuncionarioPorId: Funcionario | null }>(
         `query($id: ID!) {
           buscarFuncionarioPorId(id: $id) {
-            id_funcionario sueldo sector fechaIngreso estado
+            id_funcionario sueldo sector tipoContrato fechaIngreso estado
             usuario { id username email activo }
             persona { ${PERSONA_FIELDS} }
           }
@@ -234,5 +234,25 @@ export class RegistrosService {
     return this.graphql
       .query<{ listarRoles: RoleOption[] }>(`{ listarRoles { id descripcion } }`)
       .pipe(map((data) => data.listarRoles));
+  }
+
+  buscarRegistroPorDocumento(documento: string): Observable<import('./registros.models').RegistroDocumento | null> {
+    return this.graphql
+      .query<{ buscarRegistroPorDocumento: import('./registros.models').RegistroDocumento | null }>(
+        `query($documento: String!) {
+          buscarRegistroPorDocumento(documento: $documento) {
+            persona { ${PERSONA_FIELDS} }
+            cliente { id_cliente ruc tipoCliente observaciones estado esInquilino persona { ${PERSONA_FIELDS} } }
+            funcionario { id_funcionario sueldo sector tipoContrato fechaIngreso estado persona { ${PERSONA_FIELDS} } }
+            propietario { id_propietario ruc tipoPropietario observaciones estado persona { ${PERSONA_FIELDS} } }
+            proveedor {
+              id_proveedor tipo_persona nombre apellido razon_social nombre_comercial ruc documento
+              direccion telefono email ciudad activo nombre_completo
+            }
+          }
+        }`,
+        { documento },
+      )
+      .pipe(map((data) => data.buscarRegistroPorDocumento));
   }
 }

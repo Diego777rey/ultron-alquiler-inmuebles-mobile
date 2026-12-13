@@ -27,6 +27,7 @@ const INMUEBLE_FIELDS = `
   precioMecanizada hectareasPastura precioPastura hectareasBosque observaciones estado
   alquilado casaAlquilada pasturaAlquilada mecanizadaAlquilada cantidadInquilinosCasa
   categoriaCasa { ${CATEGORIA_FIELDS} }
+  categoriaMecanizada { ${CATEGORIA_FIELDS} }
   categoriaPastura { ${CATEGORIA_FIELDS} }
   categoriaBosque { ${CATEGORIA_FIELDS} }
 `;

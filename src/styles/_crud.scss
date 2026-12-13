@@ -106,8 +106,16 @@
   font: inherit;
 }
 
-.glass-field select option {
-  color: #102033;
+.glass-field input[type='date'] {
+  color-scheme: dark;
+  min-height: 3.25rem;
+}
+
+.lookup-hint {
+  margin: 0.35rem 0 0;
+  color: var(--accent-cyan);
+  font-size: 0.82rem;
+  font-weight: 650;
 }
 
 .glass-field textarea {

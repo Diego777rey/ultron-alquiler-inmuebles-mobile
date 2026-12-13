@@ -64,10 +64,12 @@ import { InmueblesService } from './inmuebles.service';
               <span class="field-label">Hectáreas</span>
               <strong>{{ inmueble.hectareasTotales || 0 }} totales · {{ inmueble.hectareasMecanizada || 0 }} mecanizadas</strong>
             </div>
-            <div>
-              <span class="field-label">Precio mecanizada</span>
-              <strong>{{ dinero(inmueble.precioMecanizada) }}</strong>
-            </div>
+            @if (inmueble.categoriaMecanizada || (inmueble.hectareasMecanizada ?? 0) > 0) {
+              <div>
+                <span class="field-label">Mecanizada</span>
+                <strong>{{ inmueble.categoriaMecanizada?.nombre || 'Sin categoría' }} · {{ dinero(inmueble.precioMecanizada) }}</strong>
+              </div>
+            }
           }
           @if (inmueble.categoriaPastura) {
             <div>
@@ -233,7 +235,11 @@ export class InmuebleDetailPage {
     const partes: ParteAlquiler[] = [];
     if (inmueble.tieneCasa && !inmueble.casaAlquilada) partes.push('CASA');
     if (inmueble.categoriaPastura && !inmueble.pasturaAlquilada) partes.push('PASTURA');
-    if (inmueble.tipo === 'LOTE' && (inmueble.hectareasMecanizada ?? 0) > 0 && !inmueble.mecanizadaAlquilada) {
+    if (
+      inmueble.tipo === 'LOTE' &&
+      !inmueble.mecanizadaAlquilada &&
+      (inmueble.categoriaMecanizada || (inmueble.hectareasMecanizada ?? 0) > 0)
+    ) {
       partes.push('MECANIZADA');
     }
     return partes;

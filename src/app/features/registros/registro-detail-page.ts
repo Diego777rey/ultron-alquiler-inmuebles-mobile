@@ -138,6 +138,7 @@ export class RegistroDetailPage {
           );
           done(nombrePersona(item.persona), [
             { label: 'Documento', value: item.persona.documento },
+            { label: 'Tipo', value: item.tipoContrato === 'DIARISTA' ? 'Diarista' : 'Contratado' },
             { label: 'Sector', value: item.sector || '—' },
             { label: 'Sueldo', value: item.sueldo != null ? String(item.sueldo) : '—' },
             { label: 'Ingreso', value: item.fechaIngreso || '—' },

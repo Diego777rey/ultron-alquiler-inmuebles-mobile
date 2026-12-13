@@ -82,17 +82,30 @@ import { InmueblesService } from './inmuebles.service';
             </div>
           </div>
           <div>
-            <label class="field-label" for="hectareasMecanizada">Hectáreas mecanizadas</label>
+            <label class="field-label" for="idCategoriaMecanizada">Categoría de mecanizada</label>
             <div class="glass-field">
-              <input id="hectareasMecanizada" type="number" min="0" step="0.01" formControlName="hectareasMecanizada" />
+              <select id="idCategoriaMecanizada" formControlName="idCategoriaMecanizada">
+                <option value="">Sin mecanizada</option>
+                @for (item of categoriasMecanizada(); track item.id_categoria) {
+                  <option [value]="item.id_categoria">{{ item.nombre }}</option>
+                }
+              </select>
             </div>
           </div>
-          <div>
-            <label class="field-label" for="precioMecanizada">Precio de la mecanizada</label>
-            <div class="glass-field">
-              <input id="precioMecanizada" type="number" min="0" step="1" formControlName="precioMecanizada" />
+          @if (form.controls.idCategoriaMecanizada.value) {
+            <div>
+              <label class="field-label" for="hectareasMecanizada">Hectáreas mecanizadas</label>
+              <div class="glass-field">
+                <input id="hectareasMecanizada" type="number" min="0" step="0.01" formControlName="hectareasMecanizada" />
+              </div>
             </div>
-          </div>
+            <div>
+              <label class="field-label" for="precioMecanizada">Precio de la mecanizada</label>
+              <div class="glass-field">
+                <input id="precioMecanizada" type="number" min="1" step="1" formControlName="precioMecanizada" />
+              </div>
+            </div>
+          }
         }
 
         <div>
@@ -177,6 +190,7 @@ export class InmuebleFormPage {
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   readonly categoriasCasa = signal<Categoria[]>([]);
+  readonly categoriasMecanizada = signal<Categoria[]>([]);
   readonly categoriasPastura = signal<Categoria[]>([]);
   readonly categoriasBosque = signal<Categoria[]>([]);
 
@@ -188,6 +202,7 @@ export class InmuebleFormPage {
     idCategoriaCasa: [''],
     precioCasa: [0],
     hectareasTotales: [0],
+    idCategoriaMecanizada: [''],
     hectareasMecanizada: [0],
     precioMecanizada: [0],
     idCategoriaPastura: [''],
@@ -201,6 +216,7 @@ export class InmuebleFormPage {
 
   constructor() {
     this.inmuebles.listarCategorias('CASA').subscribe({ next: (items) => this.categoriasCasa.set(items) });
+    this.inmuebles.listarCategorias('MECANIZADA').subscribe({ next: (items) => this.categoriasMecanizada.set(items) });
     this.inmuebles.listarCategorias('PASTURA').subscribe({ next: (items) => this.categoriasPastura.set(items) });
     this.inmuebles.listarCategorias('BOSQUE').subscribe({ next: (items) => this.categoriasBosque.set(items) });
     if (this.id) {
@@ -218,6 +234,7 @@ export class InmuebleFormPage {
             idCategoriaCasa: item.categoriaCasa?.id_categoria ?? '',
             precioCasa: Number(item.precioCasa ?? 0),
             hectareasTotales: Number(item.hectareasTotales ?? 0),
+            idCategoriaMecanizada: item.categoriaMecanizada?.id_categoria ?? '',
             hectareasMecanizada: Number(item.hectareasMecanizada ?? 0),
             precioMecanizada: Number(item.precioMecanizada ?? 0),
             idCategoriaPastura: item.categoriaPastura?.id_categoria ?? '',
@@ -253,8 +270,9 @@ export class InmuebleFormPage {
         idCategoriaCasa: raw.tieneCasa ? raw.idCategoriaCasa || null : null,
         precioCasa: raw.tieneCasa ? raw.precioCasa : null,
         hectareasTotales: raw.tipo === 'LOTE' ? raw.hectareasTotales : null,
-        hectareasMecanizada: raw.tipo === 'LOTE' ? raw.hectareasMecanizada : null,
-        precioMecanizada: raw.tipo === 'LOTE' ? raw.precioMecanizada : null,
+        idCategoriaMecanizada: raw.tipo === 'LOTE' ? raw.idCategoriaMecanizada || null : null,
+        hectareasMecanizada: raw.tipo === 'LOTE' && raw.idCategoriaMecanizada ? raw.hectareasMecanizada : null,
+        precioMecanizada: raw.tipo === 'LOTE' && raw.idCategoriaMecanizada ? raw.precioMecanizada : null,
         idCategoriaPastura: raw.idCategoriaPastura || null,
         hectareasPastura: raw.idCategoriaPastura ? raw.hectareasPastura : null,
         precioPastura: raw.idCategoriaPastura ? raw.precioPastura : null,

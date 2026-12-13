@@ -40,7 +40,7 @@ import { InmueblesService } from './inmuebles.service';
           <button type="button" class="btn-cta" (click)="reload()">Reintentar</button>
         </div>
       } @else if (rows().length === 0) {
-        <p class="state-card glass-panel">Todavía no hay categorías de casa, pastura o bosque.</p>
+        <p class="state-card glass-panel">Todavía no hay categorías de casa, pastura, bosque o mecanizada.</p>
       } @else {
         <div class="record-list">
           @for (row of rows(); track row.id_categoria) {
@@ -75,6 +75,7 @@ export class CategoriaListPage {
   etiquetaTipo(tipo: string): string {
     if (tipo === 'PASTURA') return 'Pastura';
     if (tipo === 'BOSQUE') return 'Bosque';
+    if (tipo === 'MECANIZADA') return 'Mecanizada';
     return 'Casa';
   }
 

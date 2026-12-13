@@ -1,9 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { UppercaseDirective } from '../../shared/directives/uppercase.directive';
-import { RegistrosService } from './registros.service';
+import { ConsultaRucService, datosDesdeSet, esRucConsultable } from '../../shared/services/consulta-ruc.service';
 import { GraphqlRequestError } from '../../shared/services/graphql.service';
+import { Persona, RegistroDocumento } from './registros.models';
+import { RegistrosService } from './registros.service';
 
 type PersonaEntidad = 'clientes' | 'funcionarios' | 'propietarios';
 
@@ -31,6 +35,9 @@ type PersonaEntidad = 'clientes' | 'funcionarios' | 'propietarios';
           <div class="glass-field" [class.is-invalid]="invalid('documento')">
             <input id="documento" formControlName="documento" appUppercase />
           </div>
+          @if (lookupHint()) {
+            <p class="lookup-hint">{{ lookupHint() }}</p>
+          }
         </div>
 
         <div>
@@ -82,6 +89,15 @@ type PersonaEntidad = 'clientes' | 'funcionarios' | 'propietarios';
 
         @if (entidad === 'funcionarios') {
           <div>
+            <label class="field-label" for="tipoContrato">Tipo de funcionario</label>
+            <div class="glass-field">
+              <select id="tipoContrato" formControlName="tipoContrato">
+                <option value="CONTRATADO">Contratado</option>
+                <option value="DIARISTA">Diarista</option>
+              </select>
+            </div>
+          </div>
+          <div>
             <label class="field-label" for="sector">Sector</label>
             <div class="glass-field">
               <input id="sector" formControlName="sector" appUppercase />
@@ -132,7 +148,7 @@ type PersonaEntidad = 'clientes' | 'funcionarios' | 'propietarios';
         </label>
 
         <button type="submit" class="btn-cta" [disabled]="saving()">
-          {{ saving() ? 'Guardando…' : id ? 'Guardar cambios' : 'Registrar' }}
+          {{ saving() ? 'Guardando…' : registroId() ? 'Guardar cambios' : 'Registrar' }}
         </button>
       </form>
     </section>
@@ -143,11 +159,14 @@ export class PersonaFormPage {
   private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly registros = inject(RegistrosService);
+  private readonly consultaRuc = inject(ConsultaRucService);
 
   readonly entidad = this.route.snapshot.data['entidad'] as PersonaEntidad;
   readonly id = this.route.snapshot.paramMap.get('id');
+  readonly registroId = signal<string | null>(this.id);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
+  readonly lookupHint = signal<string | null>(null);
 
   readonly form = this.fb.group({
     documento: ['', Validators.required],
@@ -157,6 +176,7 @@ export class PersonaFormPage {
     email: ['', Validators.email],
     direccion: [''],
     tipo: ['PERSONA FISICA'],
+    tipoContrato: ['CONTRATADO'],
     sector: [''],
     sueldo: [0],
     fechaIngreso: [''],
@@ -168,11 +188,21 @@ export class PersonaFormPage {
   constructor() {
     if (this.id) {
       this.load(this.id);
+    } else {
+      this.form.controls.documento.valueChanges
+        .pipe(
+          takeUntilDestroyed(),
+          debounceTime(450),
+          map((value) => value.trim()),
+          distinctUntilChanged(),
+          switchMap((documento) => this.buscar(documento)),
+        )
+        .subscribe((resultado) => this.aplicarBusqueda(resultado));
     }
   }
 
   heading(): string {
-    const accion = this.id ? 'Editar' : 'Registrar';
+    const accion = this.registroId() ? 'Editar' : 'Registrar';
     if (this.entidad === 'funcionarios') return `${accion} funcionario`;
     if (this.entidad === 'propietarios') return `${accion} propietario`;
     return `${accion} cliente`;
@@ -202,6 +232,7 @@ export class PersonaFormPage {
       direccion: raw.direccion || null,
       estado: raw.estado ? 'ACTIVO' : 'INACTIVO',
     };
+    const id = this.registroId();
 
     this.saving.set(true);
     this.error.set(null);
@@ -213,7 +244,7 @@ export class PersonaFormPage {
 
     if (this.entidad === 'clientes') {
       this.registros
-        .guardarCliente(this.id, {
+        .guardarCliente(id, {
           persona,
           ruc: raw.documento,
           tipoCliente: raw.tipo,
@@ -232,9 +263,10 @@ export class PersonaFormPage {
 
     if (this.entidad === 'funcionarios') {
       this.registros
-        .guardarFuncionario(this.id, {
+        .guardarFuncionario(id, {
           persona,
           sector: raw.sector || null,
+          tipoContrato: raw.tipoContrato,
           sueldo: raw.sueldo,
           fechaIngreso: raw.fechaIngreso || null,
           estado: raw.estado,
@@ -250,7 +282,7 @@ export class PersonaFormPage {
     }
 
     this.registros
-      .guardarPropietario(this.id, {
+      .guardarPropietario(id, {
         persona,
         ruc: raw.documento,
         tipoPropietario: raw.tipo,
@@ -264,6 +296,139 @@ export class PersonaFormPage {
         },
         error: fail,
       });
+  }
+
+  private buscar(documento: string) {
+    if (!documento) {
+      return of(null);
+    }
+    return this.registros.buscarRegistroPorDocumento(documento).pipe(
+      catchError(() => of(null)),
+      switchMap((registro) => {
+        if (registro?.persona || registro?.cliente || registro?.funcionario || registro?.propietario || registro?.proveedor) {
+          return of({ tipo: 'bd' as const, registro });
+        }
+        if (!esRucConsultable(documento)) {
+          return of({ tipo: 'manual' as const });
+        }
+        this.lookupHint.set('Consultando la SET…');
+        return this.consultaRuc.consultar(documento).pipe(
+          map((contribuyente) =>
+            contribuyente ? { tipo: 'set' as const, contribuyente } : { tipo: 'manual' as const },
+          ),
+          catchError((err: unknown) =>
+            of({
+              tipo: 'error' as const,
+              mensaje: err instanceof Error ? err.message : 'No se pudo consultar la SET.',
+            }),
+          ),
+        );
+      }),
+    );
+  }
+
+  private aplicarBusqueda(
+    resultado:
+      | { tipo: 'bd'; registro: RegistroDocumento }
+      | { tipo: 'set'; contribuyente: import('../../shared/services/consulta-ruc.service').ContribuyenteRuc }
+      | { tipo: 'manual' }
+      | { tipo: 'error'; mensaje: string }
+      | null,
+  ): void {
+    if (!resultado) {
+      this.registroId.set(null);
+      this.lookupHint.set(null);
+      return;
+    }
+
+    if (resultado.tipo === 'bd') {
+      this.cargarDesdeBase(resultado.registro);
+      return;
+    }
+
+    this.registroId.set(null);
+    if (resultado.tipo === 'set') {
+      const datos = datosDesdeSet(resultado.contribuyente);
+      this.form.patchValue({
+        nombre: datos.nombre,
+        apellido: datos.apellido,
+        tipo: datos.tipoRegistro,
+      });
+      this.lookupHint.set('Datos obtenidos de la SET.');
+      return;
+    }
+    if (resultado.tipo === 'error') {
+      this.lookupHint.set(resultado.mensaje);
+      return;
+    }
+    this.lookupHint.set('No figura en la base ni en la SET. Completá los datos a mano.');
+  }
+
+  private cargarDesdeBase(registro: RegistroDocumento): void {
+    const persona =
+      registro.persona ??
+      registro.cliente?.persona ??
+      registro.funcionario?.persona ??
+      registro.propietario?.persona ??
+      null;
+    if (persona) {
+      this.patchPersona(persona);
+    } else if (registro.proveedor) {
+      this.form.patchValue({
+        nombre: registro.proveedor.nombre || registro.proveedor.razon_social || '',
+        apellido: registro.proveedor.apellido ?? '',
+        telefono: registro.proveedor.telefono ?? '',
+        email: registro.proveedor.email ?? '',
+        direccion: registro.proveedor.direccion ?? '',
+      });
+    }
+
+    const roles = [
+      registro.cliente ? 'cliente' : null,
+      registro.funcionario ? 'funcionario' : null,
+      registro.propietario ? 'propietario' : null,
+      registro.proveedor ? 'proveedor' : null,
+    ].filter((item): item is string => !!item);
+
+    if (this.entidad === 'clientes' && registro.cliente) {
+      this.registroId.set(registro.cliente.id_cliente);
+      this.form.patchValue({
+        tipo: registro.cliente.tipoCliente || 'PERSONA FISICA',
+        esInquilino: registro.cliente.esInquilino === true,
+        estado: registro.cliente.estado !== false,
+      });
+      this.lookupHint.set('Este documento ya es cliente. Se cargaron sus datos.');
+      return;
+    }
+    if (this.entidad === 'funcionarios' && registro.funcionario) {
+      this.registroId.set(registro.funcionario.id_funcionario);
+      this.form.patchValue({
+        sector: registro.funcionario.sector ?? '',
+        tipoContrato: registro.funcionario.tipoContrato || 'CONTRATADO',
+        sueldo: Number(registro.funcionario.sueldo ?? 0),
+        fechaIngreso: registro.funcionario.fechaIngreso ?? '',
+        estado: registro.funcionario.estado !== false,
+      });
+      this.lookupHint.set('Este documento ya es funcionario. Se cargaron sus datos.');
+      return;
+    }
+    if (this.entidad === 'propietarios' && registro.propietario) {
+      this.registroId.set(registro.propietario.id_propietario);
+      this.form.patchValue({
+        tipo: registro.propietario.tipoPropietario || 'PERSONA FISICA',
+        observaciones: registro.propietario.observaciones ?? '',
+        estado: registro.propietario.estado !== false,
+      });
+      this.lookupHint.set('Este documento ya es propietario. Se cargaron sus datos.');
+      return;
+    }
+
+    this.registroId.set(null);
+    this.lookupHint.set(
+      roles.length
+        ? `Ya está registrado como ${roles.join(', ')}. Se cargaron los datos de la persona.`
+        : 'Se cargaron los datos de la persona.',
+    );
   }
 
   private load(id: string): void {
@@ -286,6 +451,7 @@ export class PersonaFormPage {
           if (item) {
             this.form.patchValue({
               sector: item.sector ?? '',
+              tipoContrato: item.tipoContrato || 'CONTRATADO',
               sueldo: Number(item.sueldo ?? 0),
               fechaIngreso: item.fechaIngreso ?? '',
             });
@@ -308,23 +474,29 @@ export class PersonaFormPage {
   }
 
   private applyPersona(
-    item: { persona: { documento: string; nombre: string; apellido?: string | null; telefono?: string | null; email?: string | null; direccion?: string | null }; estado?: boolean | null } | null,
+    item: { persona: Persona; estado?: boolean | null; esInquilino?: boolean | null } | null,
     tipo: string | null | undefined,
   ): void {
     if (!item) {
       this.error.set('No se encontró el registro.');
       return;
     }
+    this.patchPersona(item.persona);
     this.form.patchValue({
-      documento: item.persona.documento,
-      nombre: item.persona.nombre,
-      apellido: item.persona.apellido ?? '',
-      telefono: item.persona.telefono ?? '',
-      email: item.persona.email ?? '',
-      direccion: item.persona.direccion ?? '',
       estado: item.estado !== false,
       tipo: tipo || 'PERSONA FISICA',
-      esInquilino: 'esInquilino' in item ? item.esInquilino === true : false,
+      esInquilino: item.esInquilino === true,
+    });
+  }
+
+  private patchPersona(persona: Persona): void {
+    this.form.patchValue({
+      documento: persona.documento,
+      nombre: persona.nombre,
+      apellido: persona.apellido ?? '',
+      telefono: persona.telefono ?? '',
+      email: persona.email ?? '',
+      direccion: persona.direccion ?? '',
     });
   }
 }

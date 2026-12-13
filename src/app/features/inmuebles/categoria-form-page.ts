@@ -39,6 +39,7 @@ import { InmueblesService } from './inmuebles.service';
               <option value="CASA">Casa</option>
               <option value="PASTURA">Pastura</option>
               <option value="BOSQUE">Bosque</option>
+              <option value="MECANIZADA">Mecanizada</option>
             </select>
           </div>
         </div>

@@ -157,7 +157,7 @@ export class RegistroListPage {
       return (items as Funcionario[]).map((item) => ({
         id: item.id_funcionario,
         title: nombrePersona(item.persona),
-        meta: `${item.persona.documento} · ${item.sector || 'Sin sector'}`,
+        meta: `${item.persona.documento} · ${item.tipoContrato === 'DIARISTA' ? 'Diarista' : 'Contratado'} · ${item.sector || 'Sin sector'}`,
         tag: item.usuario?.username ? `Usuario ${item.usuario.username}` : 'Sin usuario',
       }));
     }

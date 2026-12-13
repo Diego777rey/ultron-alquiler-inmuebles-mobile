@@ -1,6 +1,6 @@
 import { Cliente, nombrePersona } from '../registros/registros.models';
 
-export type TipoCategoria = 'CASA' | 'PASTURA' | 'BOSQUE';
+export type TipoCategoria = 'CASA' | 'PASTURA' | 'BOSQUE' | 'MECANIZADA';
 export type TipoInmueble = 'TERRENO' | 'LOTE';
 export type ParteAlquiler = 'CASA' | 'PASTURA' | 'MECANIZADA';
 export type Periodicidad = 'MENSUAL' | 'SEMESTRAL' | 'ANUAL';
@@ -45,6 +45,7 @@ export interface Inmueble {
   categoriaCasa?: Categoria | null;
   precioCasa?: number | null;
   hectareasTotales?: number | null;
+  categoriaMecanizada?: Categoria | null;
   hectareasMecanizada?: number | null;
   precioMecanizada?: number | null;
   categoriaPastura?: Categoria | null;

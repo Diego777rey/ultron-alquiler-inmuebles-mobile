@@ -36,8 +36,22 @@ app-root {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  color: var(--text-primary);
+  background-color: transparent;
+}
+
+select option {
+  color: #f4f7fb;
+  background-color: #0a1b33;
 }
 
 a {
