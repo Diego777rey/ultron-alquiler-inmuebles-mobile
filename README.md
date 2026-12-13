@@ -5,7 +5,7 @@ App mobile del sistema de alquiler de inmuebles. Reutiliza la interfaz glass de 
 ## Requisitos
 
 - Node.js 22
-- Backend en `http://localhost:8082`
+- Backend en `http://localhost:8083`
 
 ## Desarrollo
 

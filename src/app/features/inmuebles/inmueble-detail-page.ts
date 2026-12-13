@@ -3,14 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { GraphqlRequestError } from '../../shared/services/graphql.service';
 import { Cliente } from '../registros/registros.models';
-import {
-  Alquiler,
-  Inmueble,
-  ParteAlquiler,
-  Periodicidad,
-  formatoMonto,
-  nombreCliente,
-} from './inmuebles.models';
+import { Inmueble, ParteAlquiler, formatoMonto, nombreCliente } from './inmuebles.models';
 import { InmueblesService } from './inmuebles.service';
 
 @Component({
@@ -92,82 +85,10 @@ import { InmueblesService } from './inmuebles.service';
           <p class="state-card glass-panel" style="margin-top: 0.8rem">{{ mensaje() }}</p>
         }
 
-        <h2 class="section-title">Partes alquiladas</h2>
-        @if ((inmueble.alquileres?.length ?? 0) === 0) {
-          <p class="state-card glass-panel">Todavía no hay alquileres.</p>
-        } @else {
-          <div class="record-list">
-            @for (alquiler of inmueble.alquileres ?? []; track alquiler.id_alquiler) {
-              <article class="record-card glass-panel">
-                <strong>{{ etiquetaParte(alquiler.parte) }} · {{ alquiler.estado }}</strong>
-                <span class="record-meta">{{ nombreCliente(alquiler.cliente) }} · {{ alquiler.periodicidad }}</span>
-                <span class="record-meta">Tarifa {{ dinero(alquiler.precio) }} · inicio {{ alquiler.fechaInicio }}</span>
-                @if (alquiler.parte === 'CASA') {
-                  <span class="record-meta">{{ alquiler.cantidadInquilinos || 0 }} inquilinos</span>
-                }
-                @if (alquiler.estado === 'ACTIVO') {
-                  <button type="button" class="btn-ghost" (click)="finalizar(alquiler.id_alquiler)">Finalizar alquiler</button>
-                }
-              </article>
-            }
-          </div>
-        }
-
         @if (partesDisponibles().length > 0) {
-          <h2 class="section-title">Alquilar una parte</h2>
-          <form class="form-card glass-panel" [formGroup]="alquilerForm" (ngSubmit)="alquilar()">
-            <div>
-              <label class="field-label" for="parte">Parte</label>
-              <div class="glass-field">
-                <select id="parte" formControlName="parte">
-                  @for (parte of partesDisponibles(); track parte) {
-                    <option [value]="parte">{{ etiquetaParte(parte) }}</option>
-                  }
-                </select>
-              </div>
-            </div>
-            <div>
-              <label class="field-label" for="idCliente">Cliente que alquila</label>
-              <div class="glass-field">
-                <select id="idCliente" formControlName="idCliente">
-                  <option value="">Elegí un cliente</option>
-                  @for (cliente of clientes(); track cliente.id_cliente) {
-                    <option [value]="cliente.id_cliente">{{ nombreCliente(cliente) }}</option>
-                  }
-                </select>
-              </div>
-            </div>
-            <div>
-              <label class="field-label" for="fechaInicio">Mes de inicio</label>
-              <div class="glass-field">
-                <input id="fechaInicio" type="date" formControlName="fechaInicio" />
-              </div>
-            </div>
-            <div>
-              <label class="field-label" for="periodicidad">Periodicidad</label>
-              <div class="glass-field">
-                <select id="periodicidad" formControlName="periodicidad">
-                  <option value="MENSUAL">Mensual</option>
-                  <option value="SEMESTRAL">Semestral</option>
-                  <option value="ANUAL">Anual</option>
-                </select>
-              </div>
-            </div>
-            @if (alquilerForm.controls.parte.value === 'CASA') {
-              <div>
-                <label class="field-label" for="idInquilinoExtra">Otro inquilino (opcional)</label>
-                <div class="glass-field">
-                  <select id="idInquilinoExtra" formControlName="idInquilinoExtra">
-                    <option value="">Sin inquilino adicional</option>
-                    @for (cliente of clientes(); track cliente.id_cliente) {
-                      <option [value]="cliente.id_cliente">{{ nombreCliente(cliente) }}</option>
-                    }
-                  </select>
-                </div>
-              </div>
-            }
-            <button type="submit" class="btn-cta" [disabled]="saving()">Alquilar</button>
-          </form>
+          <div class="detail-actions">
+            <a class="btn-cta" [routerLink]="['/inmuebles', id, 'alquilar']">Alquilar una parte</a>
+          </div>
         }
 
         @if (casaActiva(); as casa) {
@@ -192,6 +113,27 @@ import { InmueblesService } from './inmuebles.service';
           <a class="btn-cta" [routerLink]="['/inmuebles', id, 'editar']">Editar</a>
           <button type="button" class="btn-danger" (click)="remove()" [disabled]="saving()">Eliminar</button>
         </div>
+
+        <h2 class="section-title">Partes alquiladas</h2>
+        @if ((inmueble.alquileres?.length ?? 0) === 0) {
+          <p class="state-card glass-panel">Todavía no hay alquileres.</p>
+        } @else {
+          <div class="record-list">
+            @for (alquiler of inmueble.alquileres ?? []; track alquiler.id_alquiler) {
+              <article class="record-card glass-panel">
+                <strong>{{ etiquetaParte(alquiler.parte) }} · {{ alquiler.estado }}</strong>
+                <span class="record-meta">{{ nombreCliente(alquiler.cliente) }} · {{ alquiler.periodicidad }}</span>
+                <span class="record-meta">Tarifa {{ dinero(alquiler.precio) }} · inicio {{ alquiler.fechaInicio }}</span>
+                @if (alquiler.parte === 'CASA') {
+                  <span class="record-meta">{{ alquiler.cantidadInquilinos || 0 }} inquilinos</span>
+                }
+                @if (alquiler.estado === 'ACTIVO') {
+                  <button type="button" class="btn-ghost" (click)="finalizar(alquiler.id_alquiler)">Finalizar alquiler</button>
+                }
+              </article>
+            }
+          </div>
+        }
       }
     </section>
   `,
@@ -216,14 +158,6 @@ export class InmuebleDetailPage {
   readonly mensaje = signal<string | null>(null);
   readonly item = signal<Inmueble | null>(null);
   readonly clientes = signal<Cliente[]>([]);
-
-  readonly alquilerForm = this.fb.group({
-    parte: this.fb.control<ParteAlquiler>('CASA'),
-    idCliente: ['', Validators.required],
-    fechaInicio: ['', Validators.required],
-    periodicidad: this.fb.control<Periodicidad>('MENSUAL'),
-    idInquilinoExtra: [''],
-  });
 
   readonly inquilinoForm = this.fb.group({
     idCliente: ['', Validators.required],
@@ -251,10 +185,6 @@ export class InmuebleDetailPage {
 
   constructor() {
     this.inmuebles.listarClientes().subscribe({ next: (items) => this.clientes.set(items) });
-    const hoy = new Date();
-    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-    const dia = String(hoy.getDate()).padStart(2, '0');
-    this.alquilerForm.controls.fechaInicio.setValue(`${hoy.getFullYear()}-${mes}-${dia}`);
     this.reload();
   }
 
@@ -270,38 +200,6 @@ export class InmuebleDetailPage {
     if (parte === 'PASTURA') return 'Pastura';
     if (parte === 'MECANIZADA') return 'Mecanizada';
     return 'Casa';
-  }
-
-  alquilar(): void {
-    if (this.alquilerForm.invalid) {
-      this.alquilerForm.markAllAsTouched();
-      return;
-    }
-    const raw = this.alquilerForm.getRawValue();
-    const idsInquilinos = raw.idInquilinoExtra ? [raw.idInquilinoExtra] : [];
-    this.saving.set(true);
-    this.error.set(null);
-    this.mensaje.set(null);
-    this.inmuebles
-      .registrarAlquiler({
-        idInmueble: this.id,
-        parte: raw.parte,
-        idCliente: raw.idCliente,
-        fechaInicio: raw.fechaInicio,
-        periodicidad: raw.periodicidad,
-        idsInquilinos,
-      })
-      .subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.mensaje.set('Alquiler registrado.');
-          this.reload();
-        },
-        error: (err: unknown) => {
-          this.saving.set(false);
-          this.error.set(err instanceof GraphqlRequestError ? err.message : 'No se pudo alquilar.');
-        },
-      });
   }
 
   asignarInquilino(idAlquiler: string): void {
@@ -364,10 +262,6 @@ export class InmuebleDetailPage {
       next: (item) => {
         this.item.set(item);
         this.loading.set(false);
-        const disponibles = this.partesDisponibles();
-        if (disponibles.length > 0) {
-          this.alquilerForm.controls.parte.setValue(disponibles[0]);
-        }
       },
       error: (err: unknown) => {
         this.loading.set(false);

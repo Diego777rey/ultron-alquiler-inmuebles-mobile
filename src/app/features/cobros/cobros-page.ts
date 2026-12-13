@@ -1,14 +1,17 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { GraphqlRequestError } from '../../shared/services/graphql.service';
 import { Cliente } from '../registros/registros.models';
+import { Caja } from '../cajas/cajas.models';
+import { CajasService } from '../cajas/cajas.service';
 import { Deuda, formatoMonto, nombreCliente } from '../inmuebles/inmuebles.models';
 import { InmueblesService } from '../inmuebles/inmuebles.service';
+import { DEFAULT_PAGE_SIZE, ListPager, PageSize } from '../../shared/components/list-pager';
 
 @Component({
   selector: 'app-cobros-page',
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, ListPager],
   template: `
     <section>
       <header class="page-header">
@@ -21,6 +24,16 @@ import { InmueblesService } from '../inmuebles/inmuebles.service';
       </header>
 
       <div class="form-card glass-panel">
+        <label class="field-label" for="caja">Caja que recibe el cobro</label>
+        <div class="glass-field">
+          <select id="caja" [ngModel]="idCaja()" (ngModelChange)="idCaja.set($event)">
+            <option value="">Elegí una caja</option>
+            @for (caja of cajas(); track caja.id_caja) {
+              <option [value]="caja.id_caja">{{ caja.nombre }} · {{ dinero(caja.saldo) }}</option>
+            }
+          </select>
+        </div>
+
         <label class="field-label" for="cliente">Cliente a cobrar</label>
         <div class="glass-field">
           <select id="cliente" [ngModel]="idCliente()" (ngModelChange)="elegirCliente($event)">
@@ -45,8 +58,22 @@ import { InmueblesService } from '../inmuebles/inmuebles.service';
         } @else if (deudas().length === 0) {
           <p class="state-card glass-panel" style="margin-top: 0.8rem">Este cliente no tiene deudas pendientes.</p>
         } @else {
-          <div class="record-list" style="margin-top: 0.8rem">
-            @for (deuda of deudas(); track deuda.id_deuda) {
+          <div class="detail-actions">
+            <button type="button" class="btn-cta" (click)="cobrar()" [disabled]="saving() || seleccionadas().size === 0 || !idCaja()">
+              {{ saving() ? 'Cobrando…' : 'Cobrar en la caja' }}
+            </button>
+          </div>
+
+          <app-list-pager
+            [page]="pagina()"
+            [size]="tamanio()"
+            [totalPages]="totalPaginas()"
+            [last]="pagina() + 1 >= totalPaginas()"
+            (pageChange)="cambiarPagina($event)"
+            (sizeChange)="cambiarTamanio($event)"
+          />
+          <div class="record-list">
+            @for (deuda of deudasPagina(); track deuda.id_deuda) {
               <label class="record-card glass-panel">
                 <span class="check-row">
                   <input
@@ -62,21 +89,19 @@ import { InmueblesService } from '../inmuebles/inmuebles.service';
               </label>
             }
           </div>
-
-          <div class="detail-actions">
-            <button type="button" class="btn-cta" (click)="cobrar()" [disabled]="saving() || seleccionadas().size === 0">
-              {{ saving() ? 'Cobrando…' : 'Cobrar seleccionadas' }}
-            </button>
-          </div>
         }
       }
     </section>
   `,
 })
 export class CobrosPage {
+  private readonly route = inject(ActivatedRoute);
   private readonly inmuebles = inject(InmueblesService);
+  private readonly cajasService = inject(CajasService);
 
   readonly clientes = signal<Cliente[]>([]);
+  readonly cajas = signal<Caja[]>([]);
+  readonly idCaja = signal(this.route.snapshot.queryParamMap.get('caja') ?? '');
   readonly idCliente = signal('');
   readonly deudas = signal<Deuda[]>([]);
   readonly seleccionadas = signal<Set<string>>(new Set());
@@ -84,6 +109,14 @@ export class CobrosPage {
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   readonly mensaje = signal<string | null>(null);
+  readonly pagina = signal(0);
+  readonly tamanio = signal<PageSize>(DEFAULT_PAGE_SIZE);
+
+  readonly totalPaginas = computed(() => Math.max(Math.ceil(this.deudas().length / this.tamanio()), 1));
+  readonly deudasPagina = computed(() => {
+    const inicio = this.pagina() * this.tamanio();
+    return this.deudas().slice(inicio, inicio + this.tamanio());
+  });
 
   readonly totalSeleccionado = computed(() =>
     this.deudas()
@@ -92,6 +125,12 @@ export class CobrosPage {
   );
 
   constructor() {
+    this.cajasService.listarActivas().subscribe({
+      next: (items) => this.cajas.set(items),
+      error: (err: unknown) => {
+        this.error.set(err instanceof GraphqlRequestError ? err.message : 'No se pudieron cargar las cajas.');
+      },
+    });
     this.inmuebles.listarClientes().subscribe({
       next: (items) => this.clientes.set(items),
       error: (err: unknown) => {
@@ -113,11 +152,24 @@ export class CobrosPage {
     this.mensaje.set(null);
     this.error.set(null);
     this.seleccionadas.set(new Set());
+    this.pagina.set(0);
     if (!id) {
       this.deudas.set([]);
       return;
     }
     this.cargarDeudas(id);
+  }
+
+  cambiarPagina(page: number): void {
+    if (page < 0 || page >= this.totalPaginas()) {
+      return;
+    }
+    this.pagina.set(page);
+  }
+
+  cambiarTamanio(size: PageSize): void {
+    this.tamanio.set(size);
+    this.pagina.set(0);
   }
 
   toggle(id: string): void {
@@ -134,18 +186,21 @@ export class CobrosPage {
 
   cobrar(): void {
     const idCliente = this.idCliente();
+    const idCaja = this.idCaja();
     const ids = [...this.seleccionadas()];
-    if (!idCliente || ids.length === 0) {
+    if (!idCliente || !idCaja || ids.length === 0) {
+      this.error.set('Elegí la caja donde ingresa el cobro.');
       return;
     }
     this.saving.set(true);
     this.error.set(null);
-    this.inmuebles.cobrarDeudas(idCliente, ids).subscribe({
+    this.inmuebles.cobrarDeudas(idCliente, ids, idCaja).subscribe({
       next: (cobro) => {
         this.saving.set(false);
         this.mensaje.set(`Cobro registrado por ${this.dinero(cobro.monto)}.`);
         this.seleccionadas.set(new Set());
         this.cargarDeudas(idCliente);
+        this.cajasService.listarActivas().subscribe({ next: (items) => this.cajas.set(items) });
       },
       error: (err: unknown) => {
         this.saving.set(false);

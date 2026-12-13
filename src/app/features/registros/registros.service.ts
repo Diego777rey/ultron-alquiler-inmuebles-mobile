@@ -17,17 +17,18 @@ const PERSONA_FIELDS = 'id_persona nombre apellido documento email telefono dire
 export class RegistrosService {
   private readonly graphql = inject(GraphqlService);
 
-  listarClientes(filter: string): Observable<Cliente[]> {
+  listarClientes(filter: string, page = 0, size = 25): Observable<PageResult<Cliente>> {
     return this.graphql
       .query<{ listarClientesPaginado: PageResult<Cliente> }>(
-        `query($filter: String) {
-          listarClientesPaginado(page: 0, size: 50, filter: $filter) {
+        `query($filter: String, $page: Int!, $size: Int!) {
+          listarClientesPaginado(page: $page, size: $size, filter: $filter) {
             content { id_cliente tipoCliente estado esInquilino persona { ${PERSONA_FIELDS} } }
+            pageInfo { pageNumber pageSize totalElements totalPages last }
           }
         }`,
-        { filter: filter || null },
+        { filter: filter || null, page, size },
       )
-      .pipe(map((data) => data.listarClientesPaginado.content));
+      .pipe(map((data) => data.listarClientesPaginado));
   }
 
   buscarCliente(id: string): Observable<Cliente | null> {
@@ -54,17 +55,18 @@ export class RegistrosService {
       .pipe(map((data) => data.eliminarCliente));
   }
 
-  listarFuncionarios(filter: string): Observable<Funcionario[]> {
+  listarFuncionarios(filter: string, page = 0, size = 25): Observable<PageResult<Funcionario>> {
     return this.graphql
       .query<{ listarFuncionariosPaginado: PageResult<Funcionario> }>(
-        `query($filter: String) {
-          listarFuncionariosPaginado(page: 0, size: 50, filter: $filter) {
+        `query($filter: String, $page: Int!, $size: Int!) {
+          listarFuncionariosPaginado(page: $page, size: $size, filter: $filter) {
             content { id_funcionario sector tipoContrato estado usuario { id username } persona { ${PERSONA_FIELDS} } }
+            pageInfo { pageNumber pageSize totalElements totalPages last }
           }
         }`,
-        { filter: filter || null },
+        { filter: filter || null, page, size },
       )
-      .pipe(map((data) => data.listarFuncionariosPaginado.content));
+      .pipe(map((data) => data.listarFuncionariosPaginado));
   }
 
   buscarFuncionario(id: string): Observable<Funcionario | null> {
@@ -97,17 +99,18 @@ export class RegistrosService {
       .pipe(map((data) => data.eliminarFuncionario));
   }
 
-  listarPropietarios(filter: string): Observable<Propietario[]> {
+  listarPropietarios(filter: string, page = 0, size = 25): Observable<PageResult<Propietario>> {
     return this.graphql
       .query<{ listarPropietariosPaginado: PageResult<Propietario> }>(
-        `query($filter: String) {
-          listarPropietariosPaginado(page: 0, size: 50, filter: $filter) {
+        `query($filter: String, $page: Int!, $size: Int!) {
+          listarPropietariosPaginado(page: $page, size: $size, filter: $filter) {
             content { id_propietario tipoPropietario estado usuario { id username } persona { ${PERSONA_FIELDS} } }
+            pageInfo { pageNumber pageSize totalElements totalPages last }
           }
         }`,
-        { filter: filter || null },
+        { filter: filter || null, page, size },
       )
-      .pipe(map((data) => data.listarPropietariosPaginado.content));
+      .pipe(map((data) => data.listarPropietariosPaginado));
   }
 
   buscarPropietario(id: string): Observable<Propietario | null> {
@@ -140,17 +143,18 @@ export class RegistrosService {
       .pipe(map((data) => data.eliminarPropietario));
   }
 
-  listarProveedores(filter: string): Observable<Proveedor[]> {
+  listarProveedores(filter: string, page = 0, size = 25): Observable<PageResult<Proveedor>> {
     return this.graphql
       .query<{ listarProveedoresPaginado: PageResult<Proveedor> }>(
-        `query($filter: String) {
-          listarProveedoresPaginado(page: 0, size: 50, filter: $filter) {
+        `query($filter: String, $page: Int!, $size: Int!) {
+          listarProveedoresPaginado(page: $page, size: $size, filter: $filter) {
             content { id_proveedor tipo_persona ruc nombre_completo telefono activo }
+            pageInfo { pageNumber pageSize totalElements totalPages last }
           }
         }`,
-        { filter: filter || null },
+        { filter: filter || null, page, size },
       )
-      .pipe(map((data) => data.listarProveedoresPaginado.content));
+      .pipe(map((data) => data.listarProveedoresPaginado));
   }
 
   buscarProveedor(id: string): Observable<Proveedor | null> {
@@ -182,21 +186,22 @@ export class RegistrosService {
       .pipe(map((data) => data.eliminarProveedor));
   }
 
-  listarUsuarios(filter: string): Observable<Usuario[]> {
+  listarUsuarios(filter: string, page = 0, size = 25): Observable<PageResult<Usuario>> {
     return this.graphql
       .query<{ listarUsuariosPaginado: PageResult<Usuario> }>(
-        `query($filter: String) {
-          listarUsuariosPaginado(page: 0, size: 50, filter: $filter) {
+        `query($filter: String, $page: Int!, $size: Int!) {
+          listarUsuariosPaginado(page: $page, size: $size, filter: $filter) {
             content {
               id username email activo id_funcionario id_propietario
               funcionario { persona { nombre apellido } }
               propietario { persona { nombre apellido } }
             }
+            pageInfo { pageNumber pageSize totalElements totalPages last }
           }
         }`,
-        { filter: filter || null },
+        { filter: filter || null, page, size },
       )
-      .pipe(map((data) => data.listarUsuariosPaginado.content));
+      .pipe(map((data) => data.listarUsuariosPaginado));
   }
 
   buscarUsuario(id: string): Observable<Usuario | null> {

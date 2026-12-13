@@ -2,8 +2,9 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { RegistrosService } from './registros.service';
-import { Cliente, Funcionario, Propietario, Proveedor, Usuario, nombrePersona } from './registros.models';
+import { Cliente, Funcionario, PageResult, Propietario, Proveedor, Usuario, nombrePersona } from './registros.models';
 import { GraphqlRequestError } from '../../shared/services/graphql.service';
+import { DEFAULT_PAGE_SIZE, ListPager, PageSize } from '../../shared/components/list-pager';
 
 type Entidad = 'clientes' | 'funcionarios' | 'propietarios' | 'proveedores' | 'usuarios';
 
@@ -16,7 +17,7 @@ interface Row {
 
 @Component({
   selector: 'app-registro-list-page',
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, ListPager],
   template: `
     <section>
       <header class="page-header">
@@ -57,6 +58,14 @@ interface Row {
       } @else if (rows().length === 0) {
         <p class="state-card glass-panel">Todavía no hay registros.</p>
       } @else {
+        <app-list-pager
+          [page]="pagina()"
+          [size]="tamanio()"
+          [totalPages]="totalPaginas()"
+          [last]="ultima()"
+          (pageChange)="cambiarPagina($event)"
+          (sizeChange)="cambiarTamanio($event)"
+        />
         <div class="record-list">
           @for (row of rows(); track row.id) {
             <a class="record-card glass-panel" [routerLink]="['/', entidad(), row.id]">
@@ -81,6 +90,10 @@ export class RegistroListPage {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly rows = signal<Row[]>([]);
+  readonly pagina = signal(0);
+  readonly tamanio = signal<PageSize>(DEFAULT_PAGE_SIZE);
+  readonly totalPaginas = signal(1);
+  readonly ultima = signal(true);
 
   readonly title = computed(() => {
     switch (this.entidad()) {
@@ -107,6 +120,21 @@ export class RegistroListPage {
 
   onFilter(value: string): void {
     this.filter.set(value);
+    this.pagina.set(0);
+    this.reload();
+  }
+
+  cambiarPagina(page: number): void {
+    if (page < 0 || page >= this.totalPaginas()) {
+      return;
+    }
+    this.pagina.set(page);
+    this.reload();
+  }
+
+  cambiarTamanio(size: PageSize): void {
+    this.tamanio.set(size);
+    this.pagina.set(0);
     this.reload();
   }
 
@@ -116,8 +144,10 @@ export class RegistroListPage {
     const filter = this.filter().trim();
     const entidad = this.entidad();
 
-    const done = (items: unknown[]) => {
-      this.rows.set(this.toRows(entidad, items));
+    const done = (page: PageResult<unknown>) => {
+      this.rows.set(this.toRows(entidad, page.content));
+      this.totalPaginas.set(Math.max(page.pageInfo.totalPages, 1));
+      this.ultima.set(page.pageInfo.last || page.content.length === 0);
       this.loading.set(false);
     };
     const fail = (err: unknown) => {
@@ -126,22 +156,22 @@ export class RegistroListPage {
     };
 
     if (entidad === 'clientes') {
-      this.registros.listarClientes(filter).subscribe({ next: done, error: fail });
+      this.registros.listarClientes(filter, this.pagina(), this.tamanio()).subscribe({ next: done, error: fail });
       return;
     }
     if (entidad === 'funcionarios') {
-      this.registros.listarFuncionarios(filter).subscribe({ next: done, error: fail });
+      this.registros.listarFuncionarios(filter, this.pagina(), this.tamanio()).subscribe({ next: done, error: fail });
       return;
     }
     if (entidad === 'propietarios') {
-      this.registros.listarPropietarios(filter).subscribe({ next: done, error: fail });
+      this.registros.listarPropietarios(filter, this.pagina(), this.tamanio()).subscribe({ next: done, error: fail });
       return;
     }
     if (entidad === 'proveedores') {
-      this.registros.listarProveedores(filter).subscribe({ next: done, error: fail });
+      this.registros.listarProveedores(filter, this.pagina(), this.tamanio()).subscribe({ next: done, error: fail });
       return;
     }
-    this.registros.listarUsuarios(filter).subscribe({ next: done, error: fail });
+    this.registros.listarUsuarios(filter, this.pagina(), this.tamanio()).subscribe({ next: done, error: fail });
   }
 
   private toRows(entidad: Entidad, items: unknown[]): Row[] {

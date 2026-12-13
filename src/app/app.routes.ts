@@ -150,6 +150,11 @@ export const routes: Routes = [
           import('./features/inmuebles/inmueble-form-page').then((m) => m.InmuebleFormPage),
       },
       {
+        path: 'inmuebles/:id/alquilar',
+        loadComponent: () =>
+          import('./features/inmuebles/alquiler-form-page').then((m) => m.AlquilerFormPage),
+      },
+      {
         path: 'inmuebles/:id',
         loadComponent: () =>
           import('./features/inmuebles/inmueble-detail-page').then((m) => m.InmuebleDetailPage),
@@ -192,6 +197,22 @@ export const routes: Routes = [
       {
         path: 'cobros',
         loadComponent: () => import('./features/cobros/cobros-page').then((m) => m.CobrosPage),
+      },
+      {
+        path: 'cajas',
+        loadComponent: () => import('./features/cajas/caja-list-page').then((m) => m.CajaListPage),
+      },
+      {
+        path: 'cajas/nuevo',
+        loadComponent: () => import('./features/cajas/caja-form-page').then((m) => m.CajaFormPage),
+      },
+      {
+        path: 'cajas/:id',
+        loadComponent: () => import('./features/cajas/caja-detail-page').then((m) => m.CajaDetailPage),
+      },
+      {
+        path: 'cajas/:id/editar',
+        loadComponent: () => import('./features/cajas/caja-form-page').then((m) => m.CajaFormPage),
       },
     ],
   },

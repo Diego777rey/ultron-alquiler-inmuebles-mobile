@@ -151,11 +151,11 @@ export class UsuarioFormPage {
     }
 
     this.registros.listarRoles().subscribe({ next: (roles) => this.roles.set(roles) });
-    this.registros.listarFuncionarios('').subscribe({
-      next: (items) => this.funcionarios.set(items.filter((item) => !item.usuario || item.usuario.id === this.id)),
+    this.registros.listarFuncionarios('', 0, 100).subscribe({
+      next: (page) => this.funcionarios.set(page.content.filter((item) => !item.usuario || item.usuario.id === this.id)),
     });
-    this.registros.listarPropietarios('').subscribe({
-      next: (items) => this.propietarios.set(items.filter((item) => !item.usuario || item.usuario.id === this.id)),
+    this.registros.listarPropietarios('', 0, 100).subscribe({
+      next: (page) => this.propietarios.set(page.content.filter((item) => !item.usuario || item.usuario.id === this.id)),
     });
 
     if (this.id) {

@@ -1,12 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { GraphqlRequestError } from '../../shared/services/graphql.service';
+import { DEFAULT_PAGE_SIZE, ListPager, PageSize } from '../../shared/components/list-pager';
 import { Inquilino, nombreCliente } from './inmuebles.models';
 import { InmueblesService } from './inmuebles.service';
 
 @Component({
   selector: 'app-inquilino-list-page',
-  imports: [RouterLink],
+  imports: [RouterLink, FormsModule, ListPager],
   template: `
     <section>
       <header class="page-header">
@@ -19,6 +21,15 @@ import { InmueblesService } from './inmuebles.service';
       </header>
 
       <div class="toolbar">
+        <label class="glass-field">
+          <input
+            type="search"
+            [ngModel]="filter()"
+            (ngModelChange)="onFilter($event)"
+            placeholder="Buscar"
+            aria-label="Buscar inquilinos"
+          />
+        </label>
         <a class="btn-cta" routerLink="/inquilinos/nuevo">Asignar inquilino</a>
       </div>
 
@@ -32,6 +43,14 @@ import { InmueblesService } from './inmuebles.service';
       } @else if (rows().length === 0) {
         <p class="state-card glass-panel">Todavía no hay inquilinos asignados.</p>
       } @else {
+        <app-list-pager
+          [page]="pagina()"
+          [size]="tamanio()"
+          [totalPages]="totalPaginas()"
+          [last]="ultima()"
+          (pageChange)="cambiarPagina($event)"
+          (sizeChange)="cambiarTamanio($event)"
+        />
         <div class="record-list">
           @for (row of rows(); track row.id_inquilino) {
             <article class="record-card glass-panel">
@@ -48,9 +67,14 @@ import { InmueblesService } from './inmuebles.service';
 export class InquilinoListPage {
   private readonly inmuebles = inject(InmueblesService);
 
+  readonly filter = signal('');
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly rows = signal<Inquilino[]>([]);
+  readonly pagina = signal(0);
+  readonly tamanio = signal<PageSize>(DEFAULT_PAGE_SIZE);
+  readonly totalPaginas = signal(1);
+  readonly ultima = signal(true);
 
   constructor() {
     this.reload();
@@ -58,6 +82,26 @@ export class InquilinoListPage {
 
   nombre(row: Inquilino): string {
     return nombreCliente(row.cliente);
+  }
+
+  onFilter(value: string): void {
+    this.filter.set(value);
+    this.pagina.set(0);
+    this.reload();
+  }
+
+  cambiarPagina(page: number): void {
+    if (page < 0 || page >= this.totalPaginas()) {
+      return;
+    }
+    this.pagina.set(page);
+    this.reload();
+  }
+
+  cambiarTamanio(size: PageSize): void {
+    this.tamanio.set(size);
+    this.pagina.set(0);
+    this.reload();
   }
 
   quitar(id: string): void {
@@ -72,9 +116,11 @@ export class InquilinoListPage {
   reload(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.inmuebles.listarInquilinos().subscribe({
-      next: (items) => {
-        this.rows.set(items);
+    this.inmuebles.listarInquilinosPaginado(this.filter().trim(), this.pagina(), this.tamanio()).subscribe({
+      next: (page) => {
+        this.rows.set(page.content);
+        this.totalPaginas.set(Math.max(page.pageInfo.totalPages, 1));
+        this.ultima.set(page.pageInfo.last || page.content.length === 0);
         this.loading.set(false);
       },
       error: (err: unknown) => {

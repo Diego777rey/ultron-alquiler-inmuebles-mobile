@@ -80,6 +80,7 @@ export interface Deuda {
 export interface Cobro {
   id_cobro: string;
   idCliente: string;
+  idCaja?: string | null;
   fecha?: string | null;
   monto?: number | null;
 }

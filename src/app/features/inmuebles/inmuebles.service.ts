@@ -45,17 +45,18 @@ export class InmueblesService {
       .pipe(map((data) => data.listarCategorias));
   }
 
-  listarCategoriasPaginado(filter: string): Observable<Categoria[]> {
+  listarCategoriasPaginado(filter: string, page = 0, size = 25): Observable<PageResult<Categoria>> {
     return this.graphql
       .query<{ listarCategoriasPaginado: PageResult<Categoria> }>(
-        `query($filter: String) {
-          listarCategoriasPaginado(page: 0, size: 50, filter: $filter) {
+        `query($filter: String, $page: Int!, $size: Int!) {
+          listarCategoriasPaginado(page: $page, size: $size, filter: $filter) {
             content { ${CATEGORIA_FIELDS} }
+            pageInfo { pageNumber pageSize totalElements totalPages last }
           }
         }`,
-        { filter: filter || null },
+        { filter: filter || null, page, size },
       )
-      .pipe(map((data) => data.listarCategoriasPaginado.content));
+      .pipe(map((data) => data.listarCategoriasPaginado));
   }
 
   buscarCategoria(id: string): Observable<Categoria | null> {
@@ -82,17 +83,18 @@ export class InmueblesService {
       .pipe(map((data) => data.eliminarCategoria));
   }
 
-  listarInmuebles(filter: string): Observable<Inmueble[]> {
+  listarInmuebles(filter: string, page = 0, size = 25): Observable<PageResult<Inmueble>> {
     return this.graphql
       .query<{ listarInmueblesPaginado: PageResult<Inmueble> }>(
-        `query($filter: String) {
-          listarInmueblesPaginado(page: 0, size: 50, filter: $filter) {
+        `query($filter: String, $page: Int!, $size: Int!) {
+          listarInmueblesPaginado(page: $page, size: $size, filter: $filter) {
             content { ${INMUEBLE_FIELDS} }
+            pageInfo { pageNumber pageSize totalElements totalPages last }
           }
         }`,
-        { filter: filter || null },
+        { filter: filter || null, page, size },
       )
-      .pipe(map((data) => data.listarInmueblesPaginado.content));
+      .pipe(map((data) => data.listarInmueblesPaginado));
   }
 
   buscarInmueble(id: string): Observable<Inmueble | null> {
@@ -158,6 +160,20 @@ export class InmueblesService {
       .pipe(map((data) => data.listarInquilinos));
   }
 
+  listarInquilinosPaginado(filter: string, page = 0, size = 25): Observable<PageResult<Inquilino>> {
+    return this.graphql
+      .query<{ listarInquilinosPaginado: PageResult<Inquilino> }>(
+        `query($filter: String, $page: Int!, $size: Int!) {
+          listarInquilinosPaginado(page: $page, size: $size, filter: $filter) {
+            content { id_inquilino idAlquiler inmuebleNombre parte cliente { ${CLIENTE_FIELDS} } }
+            pageInfo { pageNumber pageSize totalElements totalPages last }
+          }
+        }`,
+        { filter: filter || null, page, size },
+      )
+      .pipe(map((data) => data.listarInquilinosPaginado));
+  }
+
   registrarInquilino(idAlquiler: string, idCliente: string): Observable<Inquilino> {
     return this.graphql
       .mutate<{ registrarInquilino: Inquilino }>(
@@ -181,7 +197,7 @@ export class InmueblesService {
     return this.graphql
       .query<{ listarClientesPaginado: PageResult<Cliente> }>(
         `query {
-          listarClientesPaginado(page: 0, size: 80, filter: null) {
+          listarClientesPaginado(page: 0, size: 100, filter: null) {
             content { ${CLIENTE_FIELDS} }
           }
         }`,
@@ -203,15 +219,15 @@ export class InmueblesService {
       .pipe(map((data) => data.deudasPendientesCliente));
   }
 
-  cobrarDeudas(idCliente: string, idsDeuda: string[]): Observable<Cobro> {
+  cobrarDeudas(idCliente: string, idsDeuda: string[], idCaja: string): Observable<Cobro> {
     return this.graphql
       .mutate<{ cobrarDeudas: Cobro }>(
-        `mutation($idCliente: ID!, $idsDeuda: [ID!]!) {
-          cobrarDeudas(idCliente: $idCliente, idsDeuda: $idsDeuda) {
-            id_cobro idCliente fecha monto
+        `mutation($idCliente: ID!, $idsDeuda: [ID!]!, $idCaja: ID!) {
+          cobrarDeudas(idCliente: $idCliente, idsDeuda: $idsDeuda, idCaja: $idCaja) {
+            id_cobro idCliente idCaja fecha monto
           }
         }`,
-        { idCliente, idsDeuda },
+        { idCliente, idsDeuda, idCaja },
       )
       .pipe(map((data) => data.cobrarDeudas));
   }

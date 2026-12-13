@@ -6,12 +6,12 @@ export const environment = {
     desarrollo: {
       id: 'desarrollo',
       label: 'Desarrollo',
-      baseUrl: 'http://localhost:8082',
+      baseUrl: 'http://localhost:8083',
     },
     alquileres: {
       id: 'alquileres',
       label: 'alquileres',
-      baseUrl: 'http://localhost:8082',
+      baseUrl: 'http://localhost:8083',
     },
   } satisfies BackendCatalog,
 };
