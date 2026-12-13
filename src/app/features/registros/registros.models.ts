@@ -23,6 +23,7 @@ export interface Cliente {
   tipoCliente?: string | null;
   observaciones?: string | null;
   estado?: boolean | null;
+  esInquilino?: boolean | null;
 }
 
 export interface Funcionario {

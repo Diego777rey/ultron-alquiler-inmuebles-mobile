@@ -150,7 +150,7 @@ export class RegistroListPage {
         id: item.id_cliente,
         title: nombrePersona(item.persona),
         meta: item.persona.documento,
-        tag: item.estado === false ? 'Inactivo' : item.tipoCliente ?? undefined,
+        tag: item.estado === false ? 'Inactivo' : item.esInquilino ? 'Inquilino' : item.tipoCliente ?? undefined,
       }));
     }
     if (entidad === 'funcionarios') {

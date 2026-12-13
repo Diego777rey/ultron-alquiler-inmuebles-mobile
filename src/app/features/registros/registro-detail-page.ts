@@ -118,6 +118,7 @@ export class RegistroDetailPage {
             { label: 'Email', value: item.persona.email || '—' },
             { label: 'Dirección', value: item.persona.direccion || '—' },
             { label: 'Tipo', value: item.tipoCliente || '—' },
+            { label: 'Inquilino', value: item.esInquilino ? 'Sí' : 'No' },
             { label: 'Estado', value: item.estado === false ? 'Inactivo' : 'Activo' },
           ]);
         },
