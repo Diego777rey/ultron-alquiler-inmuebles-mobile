@@ -38,6 +38,16 @@
   gap: 0.7rem;
 }
 
+section:has(app-list-pager) {
+  display: flex;
+  flex-direction: column;
+}
+
+app-list-pager {
+  display: block;
+  order: 1;
+}
+
 .record-card {
   display: flex;
   flex-direction: column;

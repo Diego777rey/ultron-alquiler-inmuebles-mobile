@@ -5,20 +5,24 @@ import { Router } from '@angular/router';
 import { API_CONFIG } from '../../config/api.config';
 import { LoginRequest, LoginResponse, Role, Permiso, normalizeLoginCredentials } from './auth.models';
 
+const LEGACY_SESSION_KEYS = [
+  'ultron-alquiler-mobile-token',
+  'ultron-alquiler-mobile-username',
+  'ultron-alquiler-mobile-roles',
+];
+
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  private static readonly TOKEN_KEY = 'ultron-alquiler-mobile-token';
-  private static readonly USERNAME_KEY = 'ultron-alquiler-mobile-username';
-  private static readonly ROLES_KEY = 'ultron-alquiler-mobile-roles';
-
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
 
-  readonly isAuthenticated = signal<boolean>(this.hasToken());
-  readonly currentUsername = signal<string>(this.readStoredUsername());
-  private readonly userRoles = signal<Role[]>(this.readStoredRoles());
+  private token: string | null = null;
+
+  readonly isAuthenticated = signal(false);
+  readonly currentUsername = signal('');
+  private readonly userRoles = signal<Role[]>([]);
 
   readonly userPermissions = computed(() => {
     const allPermisos: Permiso[] = [];
@@ -32,15 +36,19 @@ export class AuthService {
     return allPermisos;
   });
 
+  constructor() {
+    this.purgeStoredSession();
+  }
+
   login(credentials: LoginRequest): Observable<LoginResponse> {
     const payload = normalizeLoginCredentials(credentials);
 
     return this.http.post<LoginResponse>(API_CONFIG.authLoginEndpoint, payload).pipe(
       tap((response) => {
         if (response?.token) {
-          this.setItem(AuthService.TOKEN_KEY, response.token);
-          this.persistUsername(response.username || this.usernameFromToken(response.token));
-          this.persistRoles(response.roles || []);
+          this.token = response.token;
+          this.currentUsername.set(response.username?.trim() || this.usernameFromToken(response.token));
+          this.userRoles.set(response.roles ?? []);
           this.isAuthenticated.set(true);
         }
       }),
@@ -53,46 +61,19 @@ export class AuthService {
   }
 
   clearSession(): void {
-    this.removeItem(AuthService.TOKEN_KEY);
-    this.removeItem(AuthService.USERNAME_KEY);
-    this.removeItem(AuthService.ROLES_KEY);
+    this.token = null;
     this.currentUsername.set('');
     this.userRoles.set([]);
     this.isAuthenticated.set(false);
+    this.purgeStoredSession();
   }
 
   getToken(): string | null {
-    return this.getItem(AuthService.TOKEN_KEY);
+    return this.token;
   }
 
   hasPermission(modulo: string, accion: string = 'VER'): boolean {
     return this.userPermissions().some((p) => p.modulo === modulo && p.accion === accion);
-  }
-
-  private hasToken(): boolean {
-    return !!this.getToken();
-  }
-
-  private persistUsername(username: string | null | undefined): void {
-    const normalized = username?.trim() ?? '';
-    if (normalized) {
-      this.setItem(AuthService.USERNAME_KEY, normalized);
-    } else {
-      this.removeItem(AuthService.USERNAME_KEY);
-    }
-    this.currentUsername.set(normalized);
-  }
-
-  private readStoredUsername(): string {
-    const stored = this.getItem(AuthService.USERNAME_KEY)?.trim();
-    if (stored) {
-      return stored;
-    }
-    const fromToken = this.usernameFromToken(this.getToken());
-    if (fromToken) {
-      this.setItem(AuthService.USERNAME_KEY, fromToken);
-    }
-    return fromToken;
   }
 
   private usernameFromToken(token: string | null): string {
@@ -112,38 +93,12 @@ export class AuthService {
     }
   }
 
-  private persistRoles(roles: Role[]): void {
-    this.setItem(AuthService.ROLES_KEY, JSON.stringify(roles));
-    this.userRoles.set(roles);
-  }
-
-  private readStoredRoles(): Role[] {
-    try {
-      const stored = this.getItem(AuthService.ROLES_KEY);
-      return stored ? (JSON.parse(stored) as Role[]) : [];
-    } catch {
-      return [];
-    }
-  }
-
-  private getItem(key: string): string | null {
-    if (typeof localStorage === 'undefined') {
-      return null;
-    }
-    return localStorage.getItem(key);
-  }
-
-  private setItem(key: string, value: string): void {
+  private purgeStoredSession(): void {
     if (typeof localStorage === 'undefined') {
       return;
     }
-    localStorage.setItem(key, value);
-  }
-
-  private removeItem(key: string): void {
-    if (typeof localStorage === 'undefined') {
-      return;
+    for (const key of LEGACY_SESSION_KEYS) {
+      localStorage.removeItem(key);
     }
-    localStorage.removeItem(key);
   }
 }

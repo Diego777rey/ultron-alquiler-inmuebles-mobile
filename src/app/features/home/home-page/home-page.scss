@@ -144,6 +144,36 @@
   }
 }
 
+@media (hover: hover) and (pointer: fine) {
+  :host {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .home-page {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding-block: 0.25rem 0;
+  }
+
+  .module-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-bottom: 0;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+  }
+
+  .module-card {
+    min-height: 0;
+    height: 100%;
+    gap: 0.55rem;
+    padding: 0.75rem 0.95rem;
+  }
+}
+
 @media (min-width: 768px) {
   .module-grid {
     max-width: 28rem;

@@ -287,6 +287,18 @@
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .layout-content {
+    scrollbar-width: none;
+  }
+
+  .layout-content::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
 @media (min-width: 768px) {
   .create-overlay {
     align-items: center;

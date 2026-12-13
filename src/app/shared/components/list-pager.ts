@@ -30,6 +30,11 @@ export const DEFAULT_PAGE_SIZE: PageSize = 25;
     </div>
   `,
   styles: `
+    :host {
+      display: block;
+      order: 1;
+    }
+
     .pager {
       display: flex;
       flex-direction: column;

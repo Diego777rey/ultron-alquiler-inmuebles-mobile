@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { GraphqlRequestError } from '../../shared/services/graphql.service';
 import { formatoMonto } from '../inmuebles/inmuebles.models';
@@ -109,11 +109,6 @@ type AccionCaja = 'INGRESO' | 'EGRESO' | 'GASTO' | 'TRANSFERENCIA' | null;
           </form>
         }
 
-        <div class="detail-actions">
-          <a class="btn-cta" [routerLink]="['/cajas', id, 'editar']">Editar</a>
-          <button type="button" class="btn-danger" (click)="remove()" [disabled]="saving()">Eliminar</button>
-        </div>
-
         <h2 class="section-title">Historial de movimientos</h2>
         @if (historialLoading()) {
           <p class="state-card glass-panel">Cargando movimientos…</p>
@@ -175,7 +170,6 @@ type AccionCaja = 'INGRESO' | 'EGRESO' | 'GASTO' | 'TRANSFERENCIA' | null;
 })
 export class CajaDetailPage {
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly cajas = inject(CajasService);
 
@@ -338,23 +332,6 @@ export class CajaDetailPage {
           this.error.set(err instanceof GraphqlRequestError ? err.message : 'No se pudo transferir.');
         },
       });
-  }
-
-  remove(): void {
-    if (!window.confirm('¿Eliminar esta caja?')) {
-      return;
-    }
-    this.saving.set(true);
-    this.cajas.eliminar(this.id).subscribe({
-      next: () => {
-        this.saving.set(false);
-        void this.router.navigate(['/cajas']);
-      },
-      error: (err: unknown) => {
-        this.saving.set(false);
-        this.error.set(err instanceof GraphqlRequestError ? err.message : 'No se pudo eliminar.');
-      },
-    });
   }
 
   private reload(): void {
