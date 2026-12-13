@@ -90,7 +90,7 @@ import { InmueblesService } from './inmuebles.service';
             @if (form.controls.parte.value === 'CASA') {
               <div>
                 <span class="field-label">Inquilinos de la casa</span>
-                <p class="lookup-hint">La casa necesita más de un inquilino. El cliente que alquila ya cuenta.</p>
+                <p class="lookup-hint">El cliente que alquila ya es inquilino. Podés agregar otros si hace falta.</p>
                 <div class="glass-field">
                   <select id="idInquilinoExtra" [value]="extraSeleccionado()" (change)="elegirExtra($event)">
                     <option value="">Agregar otro inquilino</option>
@@ -230,10 +230,6 @@ export class AlquilerFormPage {
       return;
     }
     const raw = this.form.getRawValue();
-    if (raw.parte === 'CASA' && this.inquilinosExtra().length === 0) {
-      this.error.set('Una casa debe tener más de un inquilino.');
-      return;
-    }
     this.saving.set(true);
     this.error.set(null);
     this.inmuebles
